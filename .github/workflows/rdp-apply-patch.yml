@@ -54,13 +54,12 @@ jobs:
               return text.replace(old, new, 1)
 
           # 1) Fork has no signing secrets: -2 makes all signing steps skip cleanly.
-          # Split "${{" so Actions does not expand the literal expression in this run block.
-          sign_line = '  SIGN_BASE_URL: "${' + '{ secrets.SIGN_BASE_URL }}"'
-          s = replace_once(
-              s,
-              sign_line,
-              '  SIGN_BASE_URL: "-2" # rdp fork: no signing secrets; skips all signing steps',
-              "SIGN_BASE_URL",
+          m = re.search(r"^  SIGN_BASE_URL: .*$", s, re.M)
+          assert m, "SIGN_BASE_URL not found"
+          s = (
+              s[:m.start()]
+              + '  SIGN_BASE_URL: "-2" # rdp fork: no signing secrets; skips all signing steps'
+              + s[m.end():]
           )
 
           # 2) Keep only the Windows x64 flutter chain; skip unrelated jobs.
